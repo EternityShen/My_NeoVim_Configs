@@ -40,7 +40,7 @@ return {
     "stevearc/dressing.nvim",
     "nvim-lua/plenary.nvim",
     "MunifTanjim/nui.nvim",
-    "nvim-tree/nvim-web-devicons",
+    "DaikyXendo/nvim-material-icon",
     "MeanderingProgrammer/render-markdown.nvim",
   },
 }

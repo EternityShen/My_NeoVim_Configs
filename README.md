@@ -6,7 +6,7 @@
 
 - OS: Arch Linux
 - 会话: Wayland
-- Neovim: v0.12.6
+- Neovim: v0.13.0
 - 包管理器: lazy.nvim
 
 ## 目录结构
@@ -92,6 +92,15 @@ Leader 键为空格 (`<leader> = " "`)。
 | `<C-\>` | 打开/关闭终端 |
 | `<leader>q` | 退出 |
 | `<leader>w` | 保存 |
+
+### 鼠标
+
+| 键位 | 功能 |
+|------|------|
+| `Ctrl + 左键` | 跳转到定义（VSCode 风格，需 LSP） |
+| `中键` | 在点击处切换多光标（Neovim 0.13 内置） |
+| `Q` | 在当前光标处切换多光标 |
+| `Ctrl-L` | 清除当前 buffer 的多光标 |
 
 ## 安装
 

@@ -61,8 +61,16 @@ return {
 
         -- ── 补全窗口样式 ──────────────────────────
         window = {
-          completion    = cmp.config.window.bordered(), -- 带边框的补全窗口
-          documentation = cmp.config.window.bordered(), -- 带边框的文档窗口
+          completion = cmp.config.window.bordered({
+            border = "rounded",       -- 圆角边框
+            winhighlight = "Normal:CmpNormal,FloatBorder:CmpBorder,CursorLine:CmpSel,Search:None",
+            col_offset = -3,          -- 给左侧类型图标留出空间
+            side_padding = 1,
+          }), -- 带边框的补全窗口
+          documentation = cmp.config.window.bordered({
+            border = "rounded",
+            winhighlight = "Normal:CmpDocNormal,FloatBorder:CmpDocBorder",
+          }), -- 带边框的文档窗口
         },
 
         -- ── 键位映射 ──────────────────────────────
@@ -78,38 +86,82 @@ return {
           { name = "path",     priority = 250 },  -- 文件路径
         }),
 
-        -- ── 补全菜单格式化（显示图标和来源）────────
+        -- ── 补全菜单格式化（图标、来源及模块位置）────────
         formatting = {
+          fields = { "kind", "abbr", "menu" }, -- 类型图标 | 补全文字 | 来源位置
           format = lspkind.cmp_format({
             mode = "symbol_text",  -- 显示图标 + 文字
             maxwidth = 50,         -- 最大宽度
             ellipsis_char = "...", -- 超出时显示省略号
-            -- 每种类型对应的图标（lspkind 已内置，这里可自定义）
+            -- 每种类型对应的不同图标（Fn 有 Fn 的图标，Mod 有 Mod 的图标……）
             symbol_map = {
-              Text        = "󰉿",
-              Method      = "󰆧",
-              Function    = "󰊕",
-              Constructor = "",
-              Variable    = "󰀫",
-              Class       = "󰠱",
-              Interface   = "",
-              Module      = "",
-              Snippet     = "",
+              Text        = "󰉿", -- 文本
+              Method      = "󰆧", -- 方法
+              Function    = "󰊕", -- 函数 (Fn)
+              Constructor = "", -- 构造函数
+              Field       = "󰀫", -- 字段
+              Variable    = "󰀫", -- 变量
+              Class       = "󰠱", -- 类
+              Interface   = "", -- 接口
+              Module      = "󰏗", -- 模块 (Mod)
+              Property    = "󰜢", -- 属性
+              Unit        = "󰑭", -- 单位
+              Value       = "󰎠", -- 值
+              Enum        = "󰅪", -- 枚举
+              Keyword     = "󰌋", -- 关键字
+              Snippet     = "󰘌", -- 代码片段
+              Color       = "󰏘", -- 颜色
+              File        = "󰈔", -- 文件
+              Reference   = "󰈇", -- 引用
+              Folder      = "󰉋", -- 文件夹
+              EnumMember  = "󰅪", -- 枚举成员
+              Struct      = "󰆼", -- 结构体
+              Event       = "", -- 事件
+              Operator    = "󰆕", -- 运算符
+              TypeParameter = "󰅲", -- 类型参数
             },
-            -- 在图标后显示来源名称（[LSP] [Buffer] 等）
+            -- 在每一项的前方显示类型图标（Fn 有 Fn 的图标，Mod 有 Mod 的图标……），
+            -- 后方显示来源图标 + 模块位置（补项来源），右对齐显示在行尾
             before = function(entry, vim_item)
-              vim_item.menu = ({
-                nvim_lsp = "[LSP]",
-                crates   = "[Crates]",
-                luasnip  = "[Snip]",
-                buffer   = "[Buf]",
-                path     = "[Path]",
-              })[entry.source.name]
+              local src = entry.source.name
+
+              -- ──── 前方：按补全项类型显示不同图标 ────
+              local kind = vim_item.kind or ""
+              local kind_icon = lspkind.symbol_map[kind] or "●"
+              vim_item.kind = string.format("%s %s", kind_icon, kind)
+
+              -- ──── 后方：来源图标 + 模块位置 ────
+              local source_icons = {
+                nvim_lsp = "󰉿",
+                crates   = "󱘗",
+                luasnip  = "󰃊",
+                buffer   = "󰈬",
+                path     = "󰉋",
+              }
+              local source_paths = {
+                nvim_lsp = "LSP",
+                crates   = "Crates",
+                luasnip  = "LuaSnip",
+                buffer   = "Buffer",
+                path     = "Path",
+              }
+              local icon = source_icons[src] or "●"
+              local path_label = source_paths[src] or src or "?"
+              vim_item.menu = string.format("  %s [%s]", icon, path_label)
               return vim_item
             end,
           }),
         },
       })
+
+      -- ── 补全菜单高亮 ──────────────────────────
+      -- 给“后方图标 + 模块位置”菜单文字设置统一高亮（链接到 Comment，随主题变化）
+      vim.api.nvim_set_hl(0, "CmpItemMenu", { link = "Comment", default = true })
+      vim.api.nvim_set_hl(0, "CmpItemKindDefault", { link = "Special", default = true })
+      -- 选中项背景：链接到原生 PmenuSel，随主题（catppuccin mocha）自动变色
+      vim.api.nvim_set_hl(0, "CmpSel", { link = "PmenuSel", default = true })
+      vim.api.nvim_set_hl(0, "CmpNormal", { link = "NormalFloat", default = true })
+      vim.api.nvim_set_hl(0, "CmpBorder", { link = "FloatBorder", default = true })
 
       -- ── 命令行补全 ────────────────────────────
       -- 在 : 命令行中也启用补全

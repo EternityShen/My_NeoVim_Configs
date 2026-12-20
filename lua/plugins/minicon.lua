@@ -1,12 +1,13 @@
 -- =============================================================================
--- minicon.lua - Mini Icons 图标插件配置
+-- minicon.lua - 已禁用：改用 nvim-material-icon (Material Design 图标)
 -- =============================================================================
--- 提供一组简洁的图标，用于各种 UI 元素和状态指示
+-- 原配置已迁移至 nvim-material-icon
+-- 如需恢复 mini.icons，请取消注释下方代码并移除 nvim-material-icon 依赖
 
-return {
-  -- Mini Icons 插件仓库
-  "echasnovski/mini.icons",
+-- return {
+--   "echasnovski/mini.icons",
+--   version = false,
+--   opts = { style = "default" },
+-- }
 
-  -- 不使用特定版本，总是获取最新版本
-  version = false
-}
+return {}

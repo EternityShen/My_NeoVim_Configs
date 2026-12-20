@@ -51,8 +51,8 @@ return {
     "nvim-lualine/lualine.nvim",
     event = "VimEnter",
     dependencies = {
-      "nvim-tree/nvim-web-devicons", -- 文件类型图标（需要 Nerd Font）
-      "catppuccin/nvim",             -- 颜色主题（需要加载后生效）
+      "DaikyXendo/nvim-material-icon", -- Material Design 文件类型图标（需 Nerd Font v3.2+）
+      "catppuccin/nvim",               -- 颜色主题（需要加载后生效）
     },
     opts = {
       options = {
@@ -88,7 +88,7 @@ return {
   {
     "akinsho/bufferline.nvim",
     version = "*",
-    dependencies = "nvim-tree/nvim-web-devicons",
+    dependencies = "DaikyXendo/nvim-material-icon",
     config = function()
       local function smart_close()
         -- 保存修改
@@ -222,7 +222,7 @@ return {
   {
     "nvimdev/dashboard-nvim",
     event = "VimEnter", -- Neovim 完全启动后加载
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { "DaikyXendo/nvim-material-icon" },
     opts = {
       theme = "doom", -- 主题（doom/hyper）
       config = {
@@ -366,6 +366,16 @@ return {
         long_message_to_split = true,
         inc_rename = true,      -- 启用增量重命名
         lsp_doc_border = true,  -- LSP文档边框
+      },
+
+      -- 使用 noice 替换已弃用的 vim.lsp.util.stylize_markdown，
+      -- 避免 nvim-cmp 等插件在 Neovim 0.10+ 上触发弃用警告
+      lsp = {
+        override = {
+          ["vim.lsp.util.stylize_markdown"] = true,
+          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+          ["cmp.entry.get_documentation"] = true,
+        },
       },
     },
     dependencies = {

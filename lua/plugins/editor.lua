@@ -12,7 +12,7 @@ return {
     "nvim-tree/nvim-tree.lua",
     version = "*",  -- 使用最新稳定版
     lazy = false,   -- 立即加载（不懒加载，因为文件树需要随时可用）
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { "DaikyXendo/nvim-material-icon" },
     config = function()
       -- 禁用 netrw（Neovim 内置文件管理器），避免冲突
       vim.g.loaded_netrw = 1

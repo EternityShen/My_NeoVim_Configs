@@ -79,7 +79,6 @@ return {
     })
 
     wk.add({
-
       -- Leader 键快捷键
       { "<leader>c", group = "复制" },
       { "<leader>d", group = "调试操作" },
@@ -87,12 +86,10 @@ return {
       { "<leader>W", group = "窗口操作" },
       { "<leader>b", group = "buffers操作" },
       { "<leader>l", group = "LSP" },
-      -- Git
-      { "<leader>g", group = "Git" },
-      { "<leader>gg", desc = "LazyGit" },
-      { "<leader>gs", desc = "暂存hunk" },
-      { "<leader>gr", desc = "重置hunk" },
-      { "<leader>gp", desc = "预览hunk" },
+
+      { "<leader>g", group = "定义" },
+      { "<leader>m", group = "MiniMap" },
+      { "<leader>a", group = "AI" },
 
       -- 折叠(Ufo)
       { "z", group = "代码折叠" },

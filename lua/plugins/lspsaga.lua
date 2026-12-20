@@ -10,8 +10,8 @@ return {
 
   -- 依赖项
   dependencies = {
-    -- 文件类型图标支持
-    { "nvim-tree/nvim-web-devicons" },
+    -- Material Design 文件类型图标（需 Nerd Font v3.2+）
+    { "DaikyXendo/nvim-material-icon" },
   },
 
   -- 插件选项

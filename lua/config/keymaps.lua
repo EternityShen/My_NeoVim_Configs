@@ -60,16 +60,35 @@ keymap("n", "<C-u>", "<C-u>zz", { noremap = true, silent = true, desc = "向上�
 keymap("n", "<Esc>", ":nohl<Cr>", { noremap = true, silent = true, desc = "清除高亮" })
 
 -- 移动行
-keymap("n", "<A-j>", ":m .+1<CR>==", { noremap = true, silent = true, desc = "下移行" })
-keymap("n", "<A-k>", ":m .-2<CR>==", { noremap = true, silent = true, desc = "上移行" })
+keymap("n", "<A-Down>", ":m .+1<CR>==", { noremap = true, silent = true, desc = "下移行" })
+keymap("n", "<A-Up>", ":m .-2<CR>==", { noremap = true, silent = true, desc = "上移行" })
 
 -- ─────────────────────────────────────────────
 -- 编辑操作（复制 / 剪切，无需 leader）
 -- ─────────────────────────────────────────────
 keymap("n", "cc", "yy", { noremap = true, silent = true, desc = "复制当前行" })
-keymap("v", "cc", "y", { noremap = true, silent = true, desc = "复制选中" })
+keymap("v", "c", "y", { noremap = true, silent = true, desc = "复制选中" })
 keymap("n", "xx", "dd", { noremap = true, silent = true, desc = "剪切当前行" })
-keymap("v", "xx", "d", { noremap = true, silent = true, desc = "剪切选中" })
+keymap("v", "x", "d", { noremap = true, silent = true, desc = "剪切选中" })
+
+-- ─────────────────────────────────────────────
+-- 鼠标
+-- ─────────────────────────────────────────────
+-- Ctrl + 左键：跳转到定义（VSCode 风格）；中键：在点击处切换多光标（Neovim 0.13 内置）
+function M.ctrl_click_definition()
+  -- 没有支持 definition 的 LSP 客户端时只移动光标，避免弹出警告
+  if not next(vim.lsp.get_clients({ bufnr = 0, method = "textDocument/definition" })) then
+    return
+  end
+  vim.lsp.buf.definition()
+end
+
+keymap("n", "<C-LeftMouse>",
+  "<LeftMouse><cmd>lua require('config.keymaps').ctrl_click_definition()<cr>",
+  { noremap = true, silent = true, desc = "跳转到定义" })
+-- 中键沿用 Neovim 内置的多光标切换行为（noremap 保证走内置实现）
+keymap("n", "<MiddleMouse>", "<C-LeftMouse>",
+  { noremap = true, silent = true, desc = "切换多光标" })
 
 -- ─────────────────────────────────────────────
 -- 插入模式快捷键
@@ -79,10 +98,10 @@ keymap("i", "jj", "<Esc>", { noremap = true, silent = true, desc = "退出插入
 -- ─────────────────────────────────────────────
 -- 可视模式快捷键
 -- ─────────────────────────────────────────────
-keymap("v", "<A-j>", ":m '>+1<CR>gv=gv", { noremap = true, silent = true, desc = "下移选中" })
-keymap("v", "<A-k>", ":m '<-2<CR>gv=gv", { noremap = true, silent = true, desc = "上移选中" })
-keymap("v", "<", "<gv", { noremap = true, silent = true, desc = "左缩进" })
-keymap("v", ">", ">gv", { noremap = true, silent = true, desc = "右缩进" })
+keymap("v", "<A-Down>", ":m '>+1<CR>gv=gv", { noremap = true, silent = true, desc = "下移选中" })
+keymap("v", "<A-Up>", ":m '<-2<CR>gv=gv", { noremap = true, silent = true, desc = "上移选中" })
+keymap("v", "C-<", "<gv", { noremap = true, silent = true, desc = "左缩进" })
+keymap("v", "C->", ">gv", { noremap = true, silent = true, desc = "右缩进" })
 keymap("v", "p", '"_dP', { noremap = true, silent = true, desc = "粘贴不覆盖" })
 
 -- ─────────────────────────────────────────────
@@ -156,22 +175,6 @@ function M.cmp_mappings()
 end
 
 -- ─────────────────────────────────────────────
--- Git
--- ─────────────────────────────────────────────
-function M.gitsigns_on_attach(bufnr)
-  local gs = package.loaded.gitsigns
-  local map = function(mode, l, r, desc)
-    vim.keymap.set(mode, l, r, { buffer = bufnr, desc = "Git: " .. desc })
-  end
-
-  map("n", "]h", gs.next_hunk, "下一hunk")
-  map("n", "[h", gs.prev_hunk, "上一hunk")
-end
-
-keymap("n", "<leader>g", "<Nop>", { desc = "Git" })
-keymap("n", "<leader>gg", ":LazyGit<CR>", { desc = "LazyGit" })
-
--- ─────────────────────────────────────────────
 -- 编辑器工具
 -- ─────────────────────────────────────────────
 keymap("n", "<leader>e", ":NvimTreeToggle<CR>", { noremap = true, silent = true, desc = "文件树" })
@@ -209,11 +212,11 @@ keymap("n", "<leader>lr", ":Lspsaga rename<CR>", { desc = "重命名全部" })
 keymap("n", "dd", '"_dd', { desc = "删除当前行" })
 keymap("v", "d", '"_d', { desc = "删除选中" })
 
-vim.keymap.set('n', 'gD', '<CMD>Lspsaga goto_definition<CR>', { desc = "跳转到定义" })
-vim.keymap.set('n', 'gd', '<CMD>Glance definitions<CR>', { desc = "查看定义" })
-vim.keymap.set('n', 'gR', '<CMD>Glance references<CR>', { desc = "查看引用" })
-vim.keymap.set('n', 'gY', '<CMD>Glance type_definitions<CR>', { desc = "查看类型定义" })
-vim.keymap.set('n', 'gM', '<CMD>Glance implementations<CR>', { desc = "查看实现" })
+vim.keymap.set('n', '<leader>gD', '<CMD>Lspsaga goto_definition<CR>', { desc = "跳转到定义" })
+vim.keymap.set('n', '<leader>gd', '<CMD>Glance definitions<CR>', { desc = "查看定义" })
+vim.keymap.set('n', '<leader>gR', '<CMD>Glance references<CR>', { desc = "查看引用" })
+vim.keymap.set('n', '<leader>gY', '<CMD>Glance type_definitions<CR>', { desc = "查看类型定义" })
+vim.keymap.set('n', '<leader>gM', '<CMD>Glance implementations<CR>', { desc = "查看实现" })
 
 vim.keymap.set({ "n", "v" }, "<leader>dq", "<cmd>Lspsaga code_action<CR>", { desc = "代码修复" })
 
