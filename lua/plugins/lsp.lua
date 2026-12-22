@@ -79,37 +79,24 @@ return {
       -- 配合 rust-analyzer 就能看到变量类型等灰色提示
       vim.lsp.inlay_hint.enable(true)
 
-      -- ── Taplo：TOML / Cargo.toml 配置项补全 ────────
-      -- Taplo 通过 SchemaStore 的 Cargo.toml JSON Schema 提供：
+      -- ── Tombi：TOML / Cargo.toml 配置项补全 ────────
+      -- Taplo 已停止维护，nvim-lspconfig 3.0.0 将移除其支持，改用 Tombi。
+      -- Tombi 默认启用 SchemaStore 目录，自动为 Cargo.toml / pyproject.toml
+      -- 等文件关联官方 JSON Schema，提供：
       --   - [package] / [dependencies] / [profile.*] / [[bin]] 等配置键补全
       --   - 字段类型校验、悬浮文档
       -- 注意：依赖名和版本号补全仍由 crates.nvim 负责
-      vim.lsp.config("taplo", {
+      vim.lsp.config("tombi", {
         capabilities = capabilities,
-        settings = {
-          evenBetterToml = {
-            schema = {
-              enabled = true,
-              -- 关闭 SchemaStore 目录自动抓取：当前 taplo 版本解析该目录会失败，
-              -- 且我们已显式关联 Cargo.toml。需要其他 TOML 文件的 schema 时，
-              -- 在下面再加一条关联即可。
-              catalogs = {},
-              associations = {
-                -- 键是匹配文件 URI 的正则表达式（Rust regex 语法）
-                ["Cargo\\.toml$"] = "https://json.schemastore.org/cargo.json",
-              },
-            },
-          },
-        },
       })
-      vim.lsp.enable("taplo")
+      vim.lsp.enable("tombi")
 
       -- ── 配置要自动安装的 LSP 服务器 ───────────────
       require("mason-lspconfig").setup({
         ensure_installed = {
           -- 根据你的需求添加
           "lua_ls", -- Lua（写 Neovim 配置必备）
-          "taplo",  -- TOML / Cargo.toml 配置项补全
+          "tombi",  -- TOML / Cargo.toml 配置项补全
         },
         -- 自动安装上面列表中的服务器，但排除 rust_analyzer（由 rustaceanvim 处理）
         automatic_installation = function(server_name)
